@@ -5,6 +5,7 @@ from dlexport import (
     DLExport,
     clean,
     find_ark,
+    join_unique,
     name_child_pages,
 )
 
@@ -51,6 +52,17 @@ class HelperTests(unittest.TestCase):
         name_child_pages(["a.tif"], "page-number", metadata, "parent")
 
         self.assertNotIn("Title", metadata["page"])
+
+    def test_join_unique_keeps_substring_of_existing(self) -> None:
+        self.assertEqual(join_unique("Los Angeles", "Los"), "Los Angeles|~|Los")
+        self.assertEqual(join_unique("10|~|2", "1"), "10|~|2|~|1")
+
+    def test_join_unique_drops_exact_duplicate(self) -> None:
+        self.assertEqual(join_unique("a|~|b", "a"), "a|~|b")
+        self.assertEqual(join_unique("a|~|b", "b"), "a|~|b")
+
+    def test_join_unique_appends_new_value_in_order(self) -> None:
+        self.assertEqual(join_unique("a", "b"), "a|~|b")
 
 
 class ExporterOutputTests(unittest.TestCase):

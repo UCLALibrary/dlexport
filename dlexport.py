@@ -160,6 +160,14 @@ def clean(dirty: str) -> str:
     return dirty.replace("\r", "").replace("\n", "")
 
 
+def join_unique(existing: str, new: str) -> str:
+    """Join `new` to `existing` with `|~|` unless it is already in split list."""
+    parts = existing.split("|~|")
+    if new not in parts:
+        parts.append(new)
+    return "|~|".join(parts)
+
+
 def find_ark(metadata_dict: Mapping[str, Mapping[str, Any]], file_name: str) -> str | None:
     """Find the item ARK for a matching non-Work, non-Collection file.
 
@@ -473,8 +481,8 @@ class DLExport:
                 csv_headers.append(inner_dict_key)
             # check if inner_dict_key already maps to a value
             if inner_dict_key in metadata[item_ark]:
-                if text_value != None and text_value not in metadata[item_ark][inner_dict_key]:
-                    metadata[item_ark][inner_dict_key] = "{0}|~|{1}".format(
+                if text_value != None:
+                    metadata[item_ark][inner_dict_key] = join_unique(
                         metadata[item_ark][inner_dict_key], text_value
                     )
             elif text_value == None:
@@ -500,10 +508,9 @@ class DLExport:
                 if "File Name" not in metadata[item_ark]:
                     metadata[item_ark]["File Name"] = file_location_str
                 elif "File Name" in metadata[item_ark]:
-                    if file_location_str not in metadata[item_ark]["File Name"]:
-                        metadata[item_ark]["File Name"] = "{0}|~|{1}".format(
-                            metadata[item_ark]["File Name"], file_location_str
-                        )
+                    metadata[item_ark]["File Name"] = join_unique(
+                        metadata[item_ark]["File Name"], file_location_str
+                    )
 
         # breaks multi-asset works into new childworks
         metadata_copy = metadata.copy()
