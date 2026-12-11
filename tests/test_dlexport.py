@@ -5,7 +5,6 @@ from dlexport import (
     DLExport,
     clean,
     find_ark,
-    join_unique,
     name_child_pages,
 )
 
@@ -53,19 +52,8 @@ class HelperTests(unittest.TestCase):
 
         self.assertNotIn("Title", metadata["page"])
 
-    def test_join_unique_keeps_substring_of_existing(self) -> None:
-        self.assertEqual(join_unique("Los Angeles", "Los"), "Los Angeles|~|Los")
-        self.assertEqual(join_unique("10|~|2", "1"), "10|~|2|~|1")
 
-    def test_join_unique_drops_exact_duplicate(self) -> None:
-        self.assertEqual(join_unique("a|~|b", "a"), "a|~|b")
-        self.assertEqual(join_unique("a|~|b", "b"), "a|~|b")
-
-    def test_join_unique_appends_new_value_in_order(self) -> None:
-        self.assertEqual(join_unique("a", "b"), "a|~|b")
-
-
-class ExporterOutputTests(unittest.TestCase):
+class DLExportTests(unittest.TestCase):
     def setUp(self) -> None:
         self.exporter = DLExport()
 
@@ -90,6 +78,21 @@ class ExporterOutputTests(unittest.TestCase):
         self.exporter.metadata = {"ark:/1": {"Title": "First item"}}
 
         self.assertEqual(json.loads(self.exporter.to_json()), self.exporter.metadata)
+
+    def test_join_unique_keeps_substring_of_existing(self) -> None:
+        self.assertEqual(self.exporter.join_unique("Los Angeles", "Los"), "Los Angeles|~|Los")
+        self.assertEqual(self.exporter.join_unique("10|~|2", "1"), "10|~|2|~|1")
+
+    def test_join_unique_drops_exact_duplicate(self) -> None:
+        self.assertEqual(self.exporter.join_unique("a|~|b", "a"), "a|~|b")
+        self.assertEqual(self.exporter.join_unique("a|~|b", "b"), "a|~|b")
+
+    def test_join_unique_appends_new_value_in_order(self) -> None:
+        self.assertEqual(self.exporter.join_unique("a", "b"), "a|~|b")
+
+    def test_join_unique_uses_instance_delimiter(self) -> None:
+        self.exporter.multivalue_delimiter = ";"
+        self.assertEqual(self.exporter.join_unique("a;b", "c"), "a;b;c")
 
 
 if __name__ == "__main__":

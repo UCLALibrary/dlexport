@@ -160,14 +160,6 @@ def clean(dirty: str) -> str:
     return dirty.replace("\r", "").replace("\n", "")
 
 
-def join_unique(existing: str, new: str) -> str:
-    """Join `new` to `existing` with `|~|` unless it is already in split list."""
-    parts = existing.split("|~|")
-    if new not in parts:
-        parts.append(new)
-    return "|~|".join(parts)
-
-
 def find_ark(metadata_dict: Mapping[str, Mapping[str, Any]], file_name: str) -> str | None:
     """Find the item ARK for a matching non-Work, non-Collection file.
 
@@ -265,6 +257,8 @@ class DLExport:
         self.csv_headers: list[str] = []
         self.metadata: dict[str, dict[str, Any]] = {}
         self.edited_items: list[tuple[Any, ...]] = []
+        self.multivalue_delimiter: str = "|~|"
+
         required_settings = (
             "DLEXPORT_DB_HOST",
             "DLEXPORT_DB_PORT",
@@ -482,7 +476,7 @@ class DLExport:
             # check if inner_dict_key already maps to a value
             if inner_dict_key in metadata[item_ark]:
                 if text_value != None:
-                    metadata[item_ark][inner_dict_key] = join_unique(
+                    metadata[item_ark][inner_dict_key] = self.join_unique(
                         metadata[item_ark][inner_dict_key], text_value
                     )
             elif text_value == None:
@@ -508,7 +502,7 @@ class DLExport:
                 if "File Name" not in metadata[item_ark]:
                     metadata[item_ark]["File Name"] = file_location_str
                 elif "File Name" in metadata[item_ark]:
-                    metadata[item_ark]["File Name"] = join_unique(
+                    metadata[item_ark]["File Name"] = self.join_unique(
                         metadata[item_ark]["File Name"], file_location_str
                     )
 
@@ -521,8 +515,8 @@ class DLExport:
             type_object = metadata[item_ark]["Object Type"]
             project_title = metadata[item_ark]["Project Name"]
             if "File Name" in metadata[item_ark]:
-                if "|~|" in metadata[item_ark]["File Name"]:
-                    file_list = metadata[item_ark]["File Name"].split("|~|")
+                if self.multivalue_delimiter in metadata[item_ark]["File Name"]:
+                    file_list = metadata[item_ark]["File Name"].split(self.multivalue_delimiter)
                     if file_list is not None:
                         file_list.sort()
                         metadata[item_ark]["File Name"] = ""
@@ -650,6 +644,13 @@ class DLExport:
         """Return a JSON representation of the loaded edited items."""
         rows = [dict(zip(self.csv_headers, item, strict=True)) for item in self.edited_items]
         return dumps(rows, sort_keys=True, indent=4, default=str)
+
+    def join_unique(self, existing: str, new: str) -> str:
+        """Join `new` to `existing` with the instance delimiter if not already joined."""
+        parts = existing.split(self.multivalue_delimiter)
+        if new not in parts:
+            parts.append(new)
+        return self.multivalue_delimiter.join(parts)
 
 
 # endregion Main DLExport class and exceptions
