@@ -18,39 +18,11 @@ Upgrade to the latest version:
 uv tool upgrade dlexport
 ```
 
-## Development setup
-
-The project requires Python 3.13, `uv`, Git, Docker 25 or later, and Docker Compose v2. The supplied
-dev container provides Python and `uv`, and is the recommended way to work on the project.
-
-In VS Code, open the project and choose **Reopen in Container** when prompted. The dev container starts
-the `dlexport` development service and its PostgreSQL service. The container configuration includes
-the Python and Ruff VS Code extensions. The project uses [`uv`](https://docs.astral.sh/uv/) to manage
-dependencies and its virtual environment.
-
-### PostgreSQL database
-
-The Compose stack includes a PostgreSQL database service. Local connection settings are in
-`.docker-compose_db.env`; its credentials are for development only.
-
-To load data into the development database, first start the Compose stack, then ask a teammate for a
-production database archive and place it in the project root. Run the importer with the TAR archive name:
+Uninstall:
 
 ```bash
-./docker_scripts/import_prod_db.sh pg_dlcs_archive-YYYY-MM-DD.tar.gz
+uv tool uninstall dlexport
 ```
-
-The TAR archive contains production data; do not commit it to version control.
-
-#### Production database
-
-To connect to the production database, make a copy of `.docker-compose_db.env` and update it with the production credentials; ask a teammate for the connection information. Use the updated environment file when running commands, for example:
-
-```bash
-uv run --env-file .prod_db_secrets.env dlexport...
-```
-
-Make sure to not commit production credentials to version control.
 
 ## Usage
 
@@ -91,6 +63,43 @@ allowing the output to be redirected or piped as needed. E.g.,
 uv run dlexport -d dlexport_db -c huxle -f csv > huxle.csv
 ```
 
+### Connecting to the production database
+
+To connect to the production database, an active `ssh` tunnel is required (see [docs](https://uclalibrary.atlassian.net/wiki/x/nAInCQ)). Once the tunnel is established, an environment file with production credentials can be used to set the necessary environment variables; ask a teammate for the connection information. This can be a copy of `.docker-compose_db.env`, which is used for development, updated with the production credentials. For example:
+
+```bash
+# Use a name that contains `*secret*` so it will be git ignored
+cp .docker-compose_db.env .prod_db_secrets.env
+# Update `.prod_db_secrets.env` with the production credentials, then run commands using it
+uv run --env-file .prod_db_secrets.env dlexport...
+```
+
+Make sure to not commit production credentials to version control.
+
+## Development setup
+
+The project requires Python 3.13, `uv`, Git, Docker 25 or later, and Docker Compose v2. The supplied
+dev container provides Python and `uv`, and is the recommended way to work on the project.
+
+In VS Code, open the project and choose **Reopen in Container** when prompted. The dev container starts
+the `dlexport` development service and its PostgreSQL service. The container configuration includes
+the Python and Ruff VS Code extensions. The project uses [`uv`](https://docs.astral.sh/uv/) to manage
+dependencies and its virtual environment.
+
+### Development PostgreSQL database
+
+The Compose stack includes a PostgreSQL database service. Local connection settings are in
+`.docker-compose_db.env`; its credentials are for development only.
+
+To load data into the development database, first start the Compose stack, then ask a teammate for a
+production database archive and place it in the project root. Run the importer with the TAR archive name:
+
+```bash
+./docker_scripts/import_prod_db.sh pg_dlcs_archive-YYYY-MM-DD.tar.gz
+```
+
+The TAR archive contains production data; do not commit it to version control.
+
 ### Testing
 
 Run the test suite with:
@@ -101,6 +110,16 @@ uv run python -m unittest
 
 Database integration tests use the local Compose database and expect it to contain the `huxle`
 collection. They are skipped when the database host and name environment variables are not set.
+
+### Linting, formatting, and type checking
+
+Run the following commands for code-quality checks:
+
+```bash
+uv run ruff check
+uv run ruff format --check
+uv run pyright
+```
 
 ### Running from outside the dev container
 
