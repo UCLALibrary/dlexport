@@ -4,6 +4,20 @@
 
 `dlexport` is a CLI utility for exporting metadata from UCLA Library's digital collections database. It is intended to be used by software developers within the UCLA Library. It is not for general use.
 
+## Installation
+
+Install `dlexport` as a standalone command with [`uv`](https://docs.astral.sh/uv/):
+
+```bash
+uv tool install git+https://github.com/UCLALibrary/dlexport.git
+```
+
+Upgrade to the latest version:
+
+```bash
+uv tool upgrade dlexport
+```
+
 ## Development setup
 
 The project requires Python 3.13, `uv`, Git, Docker 25 or later, and Docker Compose v2. The supplied
@@ -27,6 +41,16 @@ production database archive and place it in the project root. Run the importer w
 ```
 
 The TAR archive contains production data; do not commit it to version control.
+
+#### Production database
+
+To connect to the production database, make a copy of `.docker-compose_db.env` and update it with the production credentials; ask a teammate for the connection information. Use the updated environment file when running commands, for example:
+
+```bash
+uv run --env-file .prod_db_secrets.env dlexport...
+```
+
+Make sure to not commit production credentials to version control.
 
 ## Usage
 
