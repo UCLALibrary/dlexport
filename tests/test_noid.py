@@ -1,6 +1,6 @@
 import unittest
 
-from noid import InvalidTemplateError, NamespaceError, ValidationError, mint, validate
+from dlexport.noid import InvalidTemplateError, NamespaceError, ValidationError, mint, validate
 
 
 class NoidTests(unittest.TestCase):
