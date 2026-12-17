@@ -32,8 +32,13 @@ ENV UV_PROJECT_ENVIRONMENT=/home/app_user/venv
 # "activate" the virtualenv
 ENV PATH="$UV_PROJECT_ENVIRONMENT/bin:$PATH"
 
-# Install requirements for this application
+# Install dependencies first so this layer can be reused.
 COPY --chown=app_user:app_user pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/home/app_user/.cache/uv,uid=${APP_USER_UID} \
+    uv sync --locked --no-dev --no-install-project
+
+# Now copy the project files and install the project.
+COPY --chown=app_user:app_user . ./
 RUN --mount=type=cache,target=/home/app_user/.cache/uv,uid=${APP_USER_UID} \
     uv sync --locked --no-dev
 
