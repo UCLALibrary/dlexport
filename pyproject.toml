@@ -1,6 +1,6 @@
 [project]
 name = "dlexport"
-version = "0.1.0"
+version = "1.0.0"
 description = "Export item metadata from digital collections."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
