@@ -1,4 +1,4 @@
-"""Export project metadata from DLCS to CSV or JSON format."""
+"""Main CLI and export module."""
 
 import csv
 import io
@@ -16,7 +16,7 @@ import psycopg
 import typer
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
-from noid import mint
+from .noid import mint
 
 ####################
 # region Queries
