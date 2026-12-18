@@ -3,7 +3,7 @@ import unittest
 
 import psycopg
 
-from dlexport import DLExport, DLExportErrorCode, DLExportException
+from dlexport.dlexport import DLExport, DLExportErrorCode, DLExportException
 
 
 @unittest.skipUnless(

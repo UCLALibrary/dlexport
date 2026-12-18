@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from dlexport import (
+from dlexport.dlexport import (
     DLExport,
     clean,
     find_ark,

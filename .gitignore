@@ -208,6 +208,8 @@ __marimo__/
 
 ##### START LOCAL CHANGES #####
 
+# .git ignored for Docker
+.git/
 .DS_Store
 
 # Local secrets
